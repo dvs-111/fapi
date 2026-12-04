@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 
 # from sqlalchemy import create_engine
-from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 # from sqlalchemy.orm import Session
 
 from config.db_config import Settings
@@ -16,10 +16,11 @@ engine = create_async_engine(str(settings.postgres_url))
 # 	echo=True,
 # )
 # sess_mkr = sessionmaker(sa_engine)
+sessfactory = async_sessionmaker(engine, expire_on_commit=False)
 
 @asynccontextmanager
 async def get_session():
-	session: AsyncSession = AsyncSession(engine)
+	session: AsyncSession = AsyncSession(engine, expire_on_commit=False)
 	try:
 		yield session
 		await session.commit()
@@ -28,6 +29,27 @@ async def get_session():
 		raise
 	finally:
 		await session.close()
+
+async def get_session_rw():
+	async with AsyncSession(engine, expire_on_commit=False) as sess:
+		try:
+			yield sess
+			await sess.commit()
+		except Exception as ex:
+			await sess.rollback()
+			raise
+		finally:
+			sess.close()
+
+async def get_session_ro():
+	async with AsyncSession(engine, expire_on_commit=False) as sess:
+		try:
+			yield sess
+		except Exception as ex:
+			await sess.rollback()
+			raise
+		finally:
+			sess.close()
 
 async def get_db() -> AsyncSession:
 	async with get_session() as sess:
