@@ -10,7 +10,8 @@ from users.models import User
 from messages.models import Message
 from channels.models import Post, Channel, Chunk
 from config.db_helper import get_db, AsyncSession
-from sqlalchemy import select, delete, insert, update, and_, or_
+# from sqlalchemy import select, delete, insert, update, and_, or_
+from users.service import UserService
 from exceptions import ExcUserExists, ExcUserNotFound
 
 # from sqlalchemy.orm import RelationshipProperty
@@ -36,26 +37,21 @@ get_injector = Annotated[AsyncSession, Depends(get_db)] # А ето видимо
 router = FastAPI()
 
 @router.post("/users/add")
-async def new_user(new_user: PdPostOut, db: get_injector):
-	u = User(**new_user.model_dump())
-	db.add(u)
-	await db.commit()
-	await db.refresh(u)
-	return {"got": PdUserOut(**u.__dict__)}
+async def new_user(new_user: PdUserPost, db: get_injector):
+	us = UserService(db)
+	u = await us.mk(new_user)
+	return {"got": u}
 
 @router.get("/users", response_model=List[PdUserOut])
 async def get_user(db: get_injector):
-	res = await db.execute(select(User))
-	res = res.scalars().all()
+	us = UserService(db)
+	res = await us.ls()
 	return res
 
 @router.delete("/users/{uid}")
 async def rasstrel(uid: int, db: get_injector):
-	u = await db.execute(select(User).filter(User.id == uid))
-	u = u.scalar_one_or_none()
-	u_ret = PdUserOut(u)
-	await db.delete(u)
-	await db.commit()
+	us = UserService(db)
+	await us.rm()
 	return {"del"}
 
 @router.get("/messages/{sender_id}/{receiver_id}", response_model=List[PdMessageOut])
