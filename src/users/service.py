@@ -3,39 +3,23 @@ from typing import Annotated
 from config.db_helper import get_session, AsyncSession
 from users.models import User
 from users.schemas import PdUserPost, PdUserOut
+from users.repo import UserRepo
 
 class UserService:
 	def __init__(self, db: AsyncSession):
 		self.db = db
+		self.ur = UserRepo(self.db)
 
-	async def mk(self, new_user: PdUserPost):
+	async def make(self, new_user: PdUserPost):
 		u = User(**new_user.model_dump())
-		self.db.add(u)
-		await self.db.commit()
-		await self.db.refresh(u)
-		return u
+		return self.ur.add(u)
 
-	async def rm(self, uid):
-		res = await self.db.execute(select(User).filter(User.id == uid))
-		user = res.scalar_one_or_none()
-		if not user:
-			raise Exception("User not fount")
+	async def remove(self, uid):
+		await self.ur.remove(uid)
 
-		await self.db.delete(user)
-		await self.db.commit()
+	async def lst(self):
+		return await self.ur.list()
 
-	async def ls(self):
-		res = await self.db.execute(select(User))
-		res = res.scalars().partitions(100)
-		out = []
-		for i in res:
-			out.extend(u for u in i)
-		return out
-
-	async def cat(self, uid):
-		res = await self.db.execute(select(User).filter(User.id == uid))
-		user = res.scalar_one_or_none()
-		if not user:
-			raise Exception("User not found")
-		return user
+	async def get(self, uid):
+		return await self.ur.get(uid)
 		

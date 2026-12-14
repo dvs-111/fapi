@@ -20,15 +20,15 @@ sessfactory = async_sessionmaker(engine, expire_on_commit=False)
 
 @asynccontextmanager
 async def get_session():
-	session: AsyncSession = AsyncSession(engine, expire_on_commit=False)
+	sess: AsyncSession = AsyncSession(engine, expire_on_commit=False)
 	try:
-		yield session
-		await session.commit()
+		yield sess
+		await sess.commit()
 	except Exception:
-		await session.rollback()
+		await sess.rollback()
 		raise
 	finally:
-		await session.close()
+		await sess.close()
 
 async def get_session_rw():
 	async with AsyncSession(engine, expire_on_commit=False) as sess:

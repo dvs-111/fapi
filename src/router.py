@@ -14,19 +14,7 @@ from config.db_helper import get_db, AsyncSession
 from users.service import UserService
 from exceptions import ExcUserExists, ExcUserNotFound
 
-# from sqlalchemy.orm import RelationshipProperty
-# for m in BaseORM.registry.mappers:
-# 	for prop in m.all_orm_descriptors:
-# 		if isinstance(prop, RelationshipProperty):
-# 			print (f"rel-modl: {m.class_.__name__} | prop: {prop}, prop key: {prop.key}, targ {prop.argument}")
-# 		else:
-# 			print (f"modl: {m.class_.__name__} | prop: {prop}, prop key: {prop.key}")
 BaseORM.registry.configure()
-
-"""
-from sqlalchemy.engine import create_engine as sa_eng_syn
-BaseORM.metadata.create_all(sa_eng_syn("postgresql+psycopg://postgres:123456@localhost:5432/postgres"))
-# """
 
 # import application
 from typing import Annotated
@@ -39,19 +27,19 @@ router = FastAPI()
 @router.post("/users/add")
 async def new_user(new_user: PdUserPost, db: get_injector):
 	us = UserService(db)
-	u = await us.mk(new_user)
+	u = await us.make(new_user)
 	return {"got": u}
 
 @router.get("/users", response_model=List[PdUserOut])
 async def get_user(db: get_injector):
 	us = UserService(db)
-	res = await us.ls()
+	res = await us.lst()
 	return res
 
 @router.delete("/users/{uid}")
 async def rasstrel(uid: int, db: get_injector):
 	us = UserService(db)
-	await us.rm()
+	await us.remove()
 	return {"del"}
 
 @router.get("/messages/{sender_id}/{receiver_id}", response_model=List[PdMessageOut])
