@@ -39,7 +39,7 @@ async def get_user(db: get_injector):
 @router.delete("/users/{uid}")
 async def rasstrel(uid: int, db: get_injector):
 	us = UserService(db)
-	await us.remove()
+	await us.remove(uid)
 	return {"del"}
 
 @router.get("/messages/{sender_id}/{receiver_id}", response_model=List[PdMessageOut])

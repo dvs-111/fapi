@@ -18,7 +18,7 @@ class UserService:
 		await self.ur.remove(uid)
 
 	async def lst(self):
-		return await self.ur.list()
+		return await self.ur.lst()
 
 	async def get(self, uid):
 		return await self.ur.get(uid)

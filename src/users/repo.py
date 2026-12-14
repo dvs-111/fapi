@@ -21,7 +21,7 @@ class UserRepo:
 		return user
 
 	async def remove(self, uid):
-		user = self.get(uid)
+		user = await self.get(uid)
 		await self.db.delete(user)
 		await self.db.commit()
 
