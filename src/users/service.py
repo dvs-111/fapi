@@ -12,7 +12,7 @@ class UserService:
 
 	async def make(self, new_user: PdUserPost):
 		u = User(**new_user.model_dump())
-		return self.ur.add(u)
+		return await self.ur.add(u)
 
 	async def remove(self, uid):
 		await self.ur.remove(uid)
